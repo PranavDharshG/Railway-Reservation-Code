@@ -8,8 +8,8 @@ public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         ArrayList<Coach> coaches = new ArrayList<>();
-        coaches.add(new Coach());
         HashMap<Long, Ticket> allTickets = new HashMap<>();
+        DBHelper.loadData(coaches, allTickets);
 
         String ch = "y";
         while (Objects.equals(ch, "y")) {
@@ -56,6 +56,7 @@ public class Main {
                     scanner.nextLine();
                     if (coachNo >= 1 && coachNo <= coaches.size()) {
                         add_cabin(scanner, coaches.get(coachNo - 1));
+                        DBHelper.syncAll(coaches, allTickets);
                     }
                     else {
                         System.out.println("Invalid Coach Number!");
@@ -63,6 +64,7 @@ public class Main {
                 }
                 else if (choice == 2) {
                     add_coach(scanner, coaches);
+                    DBHelper.syncAll(coaches, allTickets);
                 }
                 else if (choice == 3) {
                     System.out.println("Thank you for accessing Zoho Railways!");
@@ -231,6 +233,7 @@ public class Main {
             }
         }
         allTickets.put(pnr, ticket);
+        DBHelper.saveBooking(ticket, coaches);
         System.out.println("PNR: " + pnr);
         System.out.println("Number of ticketed passengers: " + ticket.passengers.size());
     }
@@ -348,6 +351,7 @@ public class Main {
                 System.out.println(p.sNo + "\t" + p.name + "\t" + p.age + "\t" + p.bookingStatus + "\t" + p.currentStatus + "\t" + p.coachNo + "\t" + p.berthNo + "/" + p.berthType);
             }
         }
+        DBHelper.syncAll(coaches, allTickets);
         scanner.nextLine();
     }
     public static void add_cabin(Scanner scanner, Coach coach) {
